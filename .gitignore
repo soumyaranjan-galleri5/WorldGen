@@ -1,15 +1,4 @@
-*.sh
-wandb/
-results/
-checkpoints/
-*.pt
-# Images in data/ might be needed, reconsider ignoring all image types broadly
-# *.png 
-# *.jpg
-# *.jpeg
-# *.gif
-
-# Python specific
+# Python
 __pycache__/
 *.pyc
 *.pyo
@@ -18,29 +7,52 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+*.egg
 
 # Virtual environments
-.env
-env/
-venv/
 .venv/
+venv/
+env/
 
-# Data / Checkpoints (already included, kept one)
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Model weights / checkpoints
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+checkpoints/
+huggingface_ckpt/
+wandb/
+
+# Data / output
 data/
-# checkpoints/ 
+output/
+results/
+downloads/
 
-# OS specific
+# OS
 .DS_Store
 Thumbs.db
 
-# IDE specific
+# IDE
 .vscode/
 .idea/
-output/
+*.swp
+*.swo
 
 # Testing
 .pytest_cache/
 .coverage
+htmlcov/
 finetune/
 test/
-huggingface_ckpt/
+
+# Misc
+*.log
+
+startup_script.sh
+
