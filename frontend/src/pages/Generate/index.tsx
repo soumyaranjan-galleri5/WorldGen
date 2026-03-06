@@ -26,7 +26,7 @@ export default function Generate() {
         } else if (event.status === "generating" || event.status === "loading_model") {
           dispatch({ type: ActionTypes.SET_JOB_STATUS, payload: "processing" });
         }
-      });
+      }, state.resolution);
     } catch (err) {
       dispatch({ type: ActionTypes.SET_ERROR, payload: err instanceof Error ? err.message : "Request failed" });
     }
@@ -54,6 +54,21 @@ export default function Generate() {
 
             <div className="border-t pt-4">
               <ImageUrlInput />
+            </div>
+
+            <div className="border-t pt-4">
+              <label className="block text-sm font-medium mb-2">Resolution</label>
+              <select
+                value={state.resolution}
+                onChange={(e) => dispatch({ type: ActionTypes.SET_RESOLUTION, payload: e.target.value })}
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="512">512</option>
+                <option value="768">768</option>
+                <option value="1024">1024</option>
+                <option value="1600">1600</option>
+                <option value="2048">2048</option>
+              </select>
             </div>
 
             <Button

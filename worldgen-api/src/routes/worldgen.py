@@ -2,8 +2,8 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
-from src.schemas import WorldGenRequest, WorldGenBatchRequest
-from src.worldgen_worker import image_2_scene, batch_image_2_scene, get_job, get_item
+from src.schemas import WorldGenRequest, WorldGenBatchRequest, PanoRequest
+from src.worldgen_worker import image_2_scene, pano_2_scene, batch_image_2_scene, get_job, get_item
 from src.config import settings
 from src.database import AsyncSessionLocal
 from src.models import ItemModel
@@ -91,6 +91,17 @@ async def generate_world_i2s(request: WorldGenRequest):
             use_sharp=request.use_sharp,
             inpaint_bg=request.inpaint_bg,
             resolution=request.resolution,
+            low_vram=request.low_vram,
+        ),
+        media_type="text/event-stream",
+    )
+
+@router.post("/generate_world/pano-to-scene")
+async def generate_world_pano(request: PanoRequest):
+    return StreamingResponse(
+        pano_2_scene(
+            request.url,
+            use_sharp=request.use_sharp,
             low_vram=request.low_vram,
         ),
         media_type="text/event-stream",

@@ -73,11 +73,28 @@ export async function generateScene(
   url: string,
   prompt: string,
   onEvent: (event: StreamEvent) => void,
+  resolution?: string,
 ): Promise<void> {
   const res = await fetch(`${API_BASE}/generate_world/image-to-scene`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, prompt, mode: "i2s" }),
+    body: JSON.stringify({ url, prompt, mode: "i2s", resolution: resolution ? Number(resolution) : undefined }),
+  });
+
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  await parseSSEStream(res, onEvent);
+}
+
+// --- Pano generation (backend SSE) ---
+
+export async function panoToScene(
+  url: string,
+  onEvent: (event: StreamEvent) => void,
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/generate_world/pano-to-scene`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
   });
 
   if (!res.ok) throw new Error(`Request failed (${res.status})`);

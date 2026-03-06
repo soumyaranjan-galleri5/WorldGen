@@ -14,13 +14,17 @@ export default function Home() {
           to="/generate"
           buttonLabel="Get Started"
         />
+        {/**
+         * 
+         */}
         <FeatureCard
-          title="Batch Generation"
-          description="Process multiple images at once"
-          to="/batch"
-          buttonLabel="Batch Mode"
+          title="World from Pano"
+          description="Generate a 3D scene from a 360° panorama"
+          to="/pano"
+          buttonLabel="Pano Mode"
           variant="secondary"
         />
+
       </div>
 
       <GenerationsList />

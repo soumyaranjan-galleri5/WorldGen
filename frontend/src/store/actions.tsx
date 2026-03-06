@@ -3,6 +3,7 @@ export const ActionTypes = {
   SET_URL: "SET_URL",
   SET_PROMPT: "SET_PROMPT",
   SET_MODE: "SET_MODE",
+  SET_RESOLUTION: "SET_RESOLUTION",
 
   // Job state
   SET_LOADING: "SET_LOADING",
@@ -32,6 +33,7 @@ export type Action =
   | { type: typeof ActionTypes.SET_URL; payload: string }
   | { type: typeof ActionTypes.SET_PROMPT; payload: string }
   | { type: typeof ActionTypes.SET_MODE; payload: string }
+  | { type: typeof ActionTypes.SET_RESOLUTION; payload: string }
   | { type: typeof ActionTypes.SET_LOADING; payload: boolean }
   | { type: typeof ActionTypes.SET_ERROR; payload: string }
   | { type: typeof ActionTypes.CLEAR_ERROR }

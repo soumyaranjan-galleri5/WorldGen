@@ -8,7 +8,7 @@ function Layout({ children }: { children: React.ReactNode }) {
       <nav className="border-b px-6 py-3 flex items-center gap-6">
         <Link to="/" className="text-lg font-semibold">WorldGen</Link>
         <Link to="/generate" className="text-sm text-muted-foreground hover:text-foreground">Generate</Link>
-        <Link to="/batch" className="text-sm text-muted-foreground hover:text-foreground">Batch</Link>
+        <Link to="/pano" className="text-sm text-muted-foreground hover:text-foreground">Pano</Link>
       </nav>
       <main className="container mx-auto px-4">
         {children}
@@ -17,7 +17,7 @@ function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+export default function App() { 
   return (
     <StoreProvider>
       <BrowserRouter>

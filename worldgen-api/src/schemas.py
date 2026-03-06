@@ -11,6 +11,11 @@ class WorldGenRequest(BaseModel):
     resolution: int = Field(1600, ge=256, le=4096)
     low_vram: Optional[bool] = None
 
+class PanoRequest(BaseModel):
+    url: str = Field(..., max_length=2048)
+    use_sharp: bool = False
+    low_vram: Optional[bool] = None
+
 class WorldGenBatchRequest(BaseModel):
     items: List[WorldGenRequest] = Field(..., min_length=1, max_length=20)
 

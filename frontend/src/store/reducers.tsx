@@ -5,6 +5,7 @@ export interface AppState {
   url: string;
   prompt: string;
   mode: string;
+  resolution: string;
 
   // Job state
   loading: boolean;
@@ -29,6 +30,7 @@ export const initialState: AppState = {
   url: "",
   prompt: "",
   mode: "t2s",
+  resolution: "1600",
   loading: false,
   error: null,
   jobStatus: "idle",
@@ -49,6 +51,8 @@ export function appReducer(state: AppState, action: Action): AppState {
       return { ...state, prompt: action.payload };
     case ActionTypes.SET_MODE:
       return { ...state, mode: action.payload };
+    case ActionTypes.SET_RESOLUTION:
+      return { ...state, resolution: action.payload };
     case ActionTypes.SET_LOADING:
       return { ...state, loading: action.payload };
     case ActionTypes.SET_ERROR:

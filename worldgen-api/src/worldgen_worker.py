@@ -219,6 +219,76 @@ async def _process_single_item(i, item, worldgen, tmpdir, job_id):
     return {"index": i, "item_id": item_id, "status": "completed", "splat_url": splat_url, "filepath": None}
 
 
+async def pano_2_scene(image_url, use_sharp=False, low_vram=None):
+    device = settings.DEVICE
+    if low_vram is None:
+        low_vram = settings.LOW_VRAM
+    tmpdir = tempfile.mkdtemp()
+    filepath = None
+
+    try:
+        yield json.dumps({"status": "downloading_image"}) + "\n"
+        try:
+            pano_image = download_image(image_url)
+        except Exception as e:
+            logger.error("Failed to download panorama image: %s", e, exc_info=True)
+            yield json.dumps({"status": "failed", "error": "Failed to download image"}) + "\n"
+            return
+
+        # Validate 2:1 aspect ratio for equirectangular panorama
+        w, h = pano_image.size
+        aspect = w / h
+        if abs(aspect - 2.0) > 0.1:
+            yield json.dumps({"status": "failed", "error": f"Panorama must have 2:1 aspect ratio (got {w}x{h})"}) + "\n"
+            return
+
+        # Use the image's native resolution (height, since width = 2 * height)
+        resolution = h
+
+        yield json.dumps({"status": "loading_model"}) + "\n"
+        try:
+            worldgen = WorldGen(mode="i2s", device=device, use_sharp=use_sharp, resolution=resolution, low_vram=low_vram)
+        except Exception as e:
+            logger.error("Failed to load model: %s", e, exc_info=True)
+            yield json.dumps({"status": "failed", "error": "Failed to load model"}) + "\n"
+            return
+
+        yield json.dumps({"status": "generating"}) + "\n"
+        try:
+            splat = worldgen._generate_world(pano_image=pano_image)
+        except Exception as e:
+            logger.error("Failed to generate world from panorama: %s", e, exc_info=True)
+            yield json.dumps({"status": "failed", "error": "Generation failed"}) + "\n"
+            return
+
+        yield json.dumps({"status": "saving"}) + "\n"
+        try:
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            filename = f"output_splat_pano_{timestamp}.ply"
+            filepath = os.path.join(tmpdir, filename)
+            splat.save(filepath)
+        except Exception as e:
+            logger.error("Failed to save splat: %s", e, exc_info=True)
+            yield json.dumps({"status": "failed", "error": "Failed to save output"}) + "\n"
+            return
+
+        yield json.dumps({"status": "uploading"}) + "\n"
+        try:
+            splat_url = await upload_to_storage(filepath, filename)
+        except Exception as e:
+            logger.error("Failed to upload splat: %s", e, exc_info=True)
+            yield json.dumps({"status": "failed", "error": "Failed to upload output"}) + "\n"
+            return
+
+        yield json.dumps({"status": "done", "splat_url": splat_url}) + "\n"
+
+    finally:
+        if filepath and os.path.exists(filepath):
+            os.remove(filepath)
+        if os.path.exists(tmpdir):
+            os.rmdir(tmpdir)
+
+
 async def batch_image_2_scene(items):
     device = settings.DEVICE
     # Use first item's params for model init (shared across batch)
